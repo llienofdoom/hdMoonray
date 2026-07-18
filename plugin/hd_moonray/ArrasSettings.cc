@@ -29,6 +29,13 @@ TF_DEFINE_PRIVATE_TOKENS(Tokens,
    (enableOIDN)
    (denoiseAlbedoGuiding)
    (denoiseNormalGuiding)
+   // Namespaced variants authored on a USD RenderSettings prim (per-output control).
+   // The bare tokens above come from the viewport delegate settings; husk/Solaris
+   // forwards RenderSettings-prim attributes under their full namespaced name.
+   ((moonrayEnableDenoise, "moonray:enableDenoise"))
+   ((moonrayEnableOIDN, "moonray:enableOIDN"))
+   ((moonrayDenoiseAlbedoGuiding, "moonray:denoiseAlbedoGuiding"))
+   ((moonrayDenoiseNormalGuiding, "moonray:denoiseNormalGuiding"))
 );
 
 using scene_rdl2::logging::Logger;
@@ -292,11 +299,19 @@ void
 ArrasSettings::setDenoiseEngine(bool enable, bool oidn)
 {
     if (enable){
+#if defined(__APPLE__)
+        // OptiX requires CUDA/NVIDIA and is compiled out on macOS (no
+        // MOONRAY_USE_OPTIX). Requesting it aborts denoising with
+        // "Optix mode not supported in this build", so always use OIDN here
+        // regardless of the OIDN toggle.
+        mDenoiseEngine = mcrt_dataio::ClientReceiverFb::DenoiseEngine::OPEN_IMAGE_DENOISE;
+#else
         if (oidn) {
             mDenoiseEngine = mcrt_dataio::ClientReceiverFb::DenoiseEngine::OPEN_IMAGE_DENOISE;
         } else {
             mDenoiseEngine = mcrt_dataio::ClientReceiverFb::DenoiseEngine::OPTIX;
         }
+#endif
     }
 }
 
@@ -310,10 +325,32 @@ ArrasSettings::applySettings(const RenderSettings& settings)
     setMaxFps(settings.get<float>(Tokens->maxFps));
     setExecMode(settings.getExecutionMode());
     setMaxConnectRetries(settings.get<int>(Tokens->maxConnectRetries));
-    setDenoiseMode(settings.get<bool>(Tokens->enableDenoise),
-                   settings.get<bool>(Tokens->enableOIDN),
-                   settings.get<bool>(Tokens->denoiseAlbedoGuiding),
-                   settings.get<bool>(Tokens->denoiseNormalGuiding));
+    // Denoise settings can come from two places: the viewport delegate settings
+    // (bare tokens, always registered as descriptors) and a USD RenderSettings prim
+    // (namespaced "moonray:*" tokens, only present when authored by husk/Solaris).
+    // A missing key returns an empty VtValue, so the namespaced side must be
+    // presence-checked before get<bool>() (which would otherwise error). Either
+    // source enabling a setting turns it on.
+    auto denoiseFlag = [&settings](const TfToken& bare, const TfToken& ns) -> bool {
+        // A RenderSettings prim authors the namespaced key (only when its control
+        // parm is set), and that per-output value overrides the viewport/global
+        // (bare) value. When the prim doesn't author it, fall back to the bare value.
+        VtValue v = settings.getRenderSetting(ns);
+        if (!v.IsEmpty()) {
+            VtValue b = v.Cast<bool>();
+            if (!b.IsEmpty()) return b.Get<bool>();
+        }
+        return settings.get<bool>(bare);
+    };
+    const bool enableDenoise = denoiseFlag(Tokens->enableDenoise, Tokens->moonrayEnableDenoise);
+    const bool enableOIDN    = denoiseFlag(Tokens->enableOIDN, Tokens->moonrayEnableOIDN);
+    const bool albedoGuiding = denoiseFlag(Tokens->denoiseAlbedoGuiding, Tokens->moonrayDenoiseAlbedoGuiding);
+    const bool normalGuiding = denoiseFlag(Tokens->denoiseNormalGuiding, Tokens->moonrayDenoiseNormalGuiding);
+    setDenoiseMode(enableDenoise, enableOIDN, albedoGuiding, normalGuiding);
+    // Wire the "Use OIDN Denoising" toggle to the actual engine selection.
+    // Without this call mDenoiseEngine stays at its OPTIX default and the
+    // OIDN toggle has no effect.
+    setDenoiseEngine(enableDenoise, enableOIDN);
 }
 
 }

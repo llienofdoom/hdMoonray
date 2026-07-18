@@ -143,6 +143,14 @@ ArrasRenderer::connect(bool resetFailureCount)
         });
     mCurrentDenoiseMode = mSettings.getDenoiseMode();
     mFbReceiver->setBeautyDenoiseMode(mCurrentDenoiseMode);
+    // A freshly-created ClientReceiverFb defaults its denoise engine to OPTIX.
+    // The mode is pushed above, but the engine must be pushed too, otherwise the
+    // receiver builds an OptiX denoiser (unavailable on macOS -> "Optix mode not
+    // supported in this build"). The applySettings() "if changed" guard cannot do
+    // this because mCurrentDenoiseEngine was already latched while mFbReceiver was
+    // null, so set it explicitly here on the new receiver.
+    mCurrentDenoiseEngine = mSettings.getDenoiseEngine();
+    mFbReceiver->setDenoiseEngine(mCurrentDenoiseEngine);
 
     mProgress = -1;
     mFirstMessageSent = false;

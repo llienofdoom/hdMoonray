@@ -392,9 +392,11 @@
         label       "Denoising"
         type        toggle
         size        1
-        default     { 0 }
-        help        "Enable denoising of render. By default Optix engine is used unless OIDN is enabled."
+        default     { 1 }
+        help        "Enable denoising of render. By default Optix engine is used unless OIDN is enabled (on macOS OIDN is always used)."
+        parmtag     { "spare_category" "Denoise" }
         parmtag     { "uiscope" "viewport" }
+        parmtag     { "usdvaluetype" "bool" }
     }
 
     parm {
@@ -402,10 +404,12 @@
         label       "Use OIDN Denoising"
         type        toggle
         size        1
-        default     { 0 }
+        default     { 1 }
         disablewhen "{ enableDenoise == 0 }"
-        help        "Use OIDN algorithm instead of Optix when denoising is enabled."
+        help        "Use OIDN algorithm instead of Optix when denoising is enabled. Ignored on macOS, where OIDN is always used."
+        parmtag     { "spare_category" "Denoise" }
         parmtag     { "uiscope" "viewport" }
+        parmtag     { "usdvaluetype" "bool" }
     }
 
     parm {
@@ -413,10 +417,12 @@
         label       "Denoise : Albedo guiding"
         type        toggle
         size        1
-        default     { 0 }
+        default     { 1 }
         disablewhen "{ enableDenoise == 0 } { enableOIDN == 0 }"
         help        "Use albedo guiding when denoising"
+        parmtag     { "spare_category" "Denoise" }
         parmtag     { "uiscope" "viewport" }
+        parmtag     { "usdvaluetype" "bool" }
     }
 
     parm {
@@ -424,10 +430,12 @@
         label       "Denoise : Normal guiding"
         type        toggle
         size        1
-        default     { 0 }
+        default     { 1 }
         disablewhen "{ enableDenoise == 0 } { enableOIDN == 0 }"
         help        "Use normal guiding when denoising"
+        parmtag     { "spare_category" "Denoise" }
         parmtag     { "uiscope" "viewport" }
+        parmtag     { "usdvaluetype" "bool" }
     }
 
 
