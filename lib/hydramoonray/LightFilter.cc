@@ -71,7 +71,7 @@ LightFilter::syncParams(const pxr::SdfPath& id,
             if (val.IsEmpty()) {
                 ValueConverter::setDefault(mLightFilter, *it);
             } else {
-                ValueConverter::setAttribute(mLightFilter, *it, val);
+                ValueConverter::setAttribute(mLightFilter, *it, val, &renderDelegate);
             }
         }
     }

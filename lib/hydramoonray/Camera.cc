@@ -286,7 +286,7 @@ Camera::updateCamera(pxr::HdSceneDelegate* sceneDelegate, RenderDelegate& render
 
             pxr::VtValue val = sceneDelegate->GetCameraParamValue(id, pxr::TfToken("moonray:"+attrName));
             if (not val.IsEmpty()) {
-                ValueConverter::setAttribute(mCamera, *it, val);
+                ValueConverter::setAttribute(mCamera, *it, val, &renderDelegate);
             }
             // Fixme: if value is not set it should be reset to default
         }

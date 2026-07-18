@@ -19,10 +19,20 @@
 
 using namespace scene_rdl2::rdl2;
 
-namespace hdMoonray { namespace ValueConverter {
+namespace hdMoonray {
 
-// copy usd attribute to scene_rdl2 attribute
-void setAttribute(SceneObject* sceneObj, const Attribute*, const pxr::VtValue& val);
+// forward decl: used to resolve SceneObject/SceneObjectVector references
+// (authored as prim path string(s)) to actual rdl2 SceneObjects by name.
+class RenderDelegate;
+
+namespace ValueConverter {
+
+// copy usd attribute to scene_rdl2 attribute.
+// renderDelegate is required to resolve TYPE_SCENE_OBJECT / TYPE_SCENE_OBJECT_VECTOR
+// attributes (whose USD value is a prim path or array of prim paths); pass nullptr
+// when the caller has no delegate (those attribute types then remain unsupported).
+void setAttribute(SceneObject* sceneObj, const Attribute*, const pxr::VtValue& val,
+                  RenderDelegate* renderDelegate = nullptr);
 //void setAttribute(SceneObject* sceneObj, const std::string& name, const pxr::VtValue& val);
 
 // reset the attribute to default
