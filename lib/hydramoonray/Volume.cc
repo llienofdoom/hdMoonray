@@ -4,7 +4,7 @@
 #include "Volume.h"
 #include "RenderDelegate.h"
 #include "HdmLog.h"
-#include "pxr/usd/sdf/types.h" // for SdfAssetPath
+#include "pxr/usd/sdf/assetPath.h" // SdfAssetPath (sdf/types.h triggers SdfChildrenProxy::_Set instantiation in USD 24.x)
 #include <scene_rdl2/scene/rdl2/Geometry.h>
 #include <iostream>
 

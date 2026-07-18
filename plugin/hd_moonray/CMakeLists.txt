@@ -25,6 +25,7 @@ target_include_directories(${component}
         $<INSTALL_INTERFACE:include>
 )
 
+
 if (NOT IsDarwinPlatform)
     set(PlatformSpecificLibs atomic)
 endif()
@@ -87,4 +88,5 @@ install(TARGETS ${component}
 INSTALL(FILES ${plugInfoFile}
     DESTINATION plugin/pxr/${component}
 )
+
 
