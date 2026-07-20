@@ -56,6 +56,14 @@ HdMoonray_cxx_compile_features(${component})
 HdMoonray_cxx_compile_options(${component})
 HdMoonray_link_options(${component})
 
+# When OptiX is compiled out (macOS always; Linux built with -DMOONRAY_USE_OPTIX=NO,
+# e.g. headless CPU-only render servers), tell the delegate so it forces OIDN denoising
+# instead of requesting the OptiX engine (which would abort with "Optix mode not
+# supported in this build"). See ArrasSettings::setDenoiseEngine.
+if (NOT MOONRAY_USE_OPTIX)
+    target_compile_definitions(${component} PRIVATE HDMOONRAY_NO_OPTIX)
+endif()
+
 # Configure plugInfo.json file
 set(plugInfoTemplate ${CMAKE_CURRENT_SOURCE_DIR}/plugInfo.json.in)
 set(plugInfoFile ${CMAKE_CURRENT_BINARY_DIR}/plugInfo.json)

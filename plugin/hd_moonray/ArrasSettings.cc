@@ -299,11 +299,13 @@ void
 ArrasSettings::setDenoiseEngine(bool enable, bool oidn)
 {
     if (enable){
-#if defined(__APPLE__)
-        // OptiX requires CUDA/NVIDIA and is compiled out on macOS (no
-        // MOONRAY_USE_OPTIX). Requesting it aborts denoising with
-        // "Optix mode not supported in this build", so always use OIDN here
-        // regardless of the OIDN toggle.
+#if defined(__APPLE__) || defined(HDMOONRAY_NO_OPTIX)
+        // OptiX is compiled out here — always on macOS (no MOONRAY_USE_OPTIX
+        // option), and on Linux when built with -DMOONRAY_USE_OPTIX=NO
+        // (HDMOONRAY_NO_OPTIX is defined by this plugin's CMakeLists.txt in that
+        // case, e.g. headless CPU-only render servers). Requesting OptiX would
+        // abort denoising with "Optix mode not supported in this build", so
+        // always use OIDN here regardless of the OIDN toggle.
         mDenoiseEngine = mcrt_dataio::ClientReceiverFb::DenoiseEngine::OPEN_IMAGE_DENOISE;
 #else
         if (oidn) {
